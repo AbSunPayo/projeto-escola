@@ -1,0 +1,9 @@
+# Arquivos que o projeto NÃO usa (ficam só no PC)
+modelos/french_classroom.zip
+modelos/scene.gltf
+modelos/scene.bin
+_backup-fase1/
+
+# Texturas da baguete (removida do modelo)
+modelos/textures/3DModel_baseColor.jpeg
+modelos/textures/3DModel_normal.png

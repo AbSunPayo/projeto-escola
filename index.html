@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <title>Sala de Aula em RV</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bibliotecas: mesmas versões do curso -->
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.7.0/dist/aframe-extras.min.js"></script>
+
+  <!-- Nossos arquivos (vazios por enquanto; vão sendo preenchidos) -->
+  <link rel="stylesheet" href="css/estilo.css">
+  <script src="js/salas.js"></script>
+  <script src="js/montar-escola.js"></script>
+  <script src="js/colisao.js"></script>
+  <script src="js/interacao.js"></script>
+  <script src="js/navegacao.js"></script>
+</head>
+
+<body>
+  <!--
+    Créditos (CC BY 4.0):
+    "French Classroom" por dragonmaster33 — sketchfab.com/3d-models/french-classroom-08d3c43f605c4be685a7f76fcbbd867b
+    baseado em "Classroom" por titi_156 — sketchfab.com/3d-models/classroom-d4553cc2008242849214e4cbf8ad8551
+    Modificado: removidos a Torre Eiffel, a baguete e os balões; recortado o vão da porta.
+  -->
+  <a-scene montar-escola navegacao renderer="antialias: true; foveationLevel: 1" background="color: #bcd7ea">
+
+    <!-- 1. ASSETS: baixa o modelo uma vez, antes de montar a cena -->
+    <a-assets timeout="30000">
+      <a-asset-item id="sala" src="modelos/sala.gltf"></a-asset-item>
+    </a-assets>
+
+    <!-- 2. A ESCOLA: salas, laboratório e corredor são montados por
+         js/montar-escola.js a partir dos dados de js/salas.js -->
+
+    <!-- 3. LUZ: o modelo não traz luz própria -->
+    <a-entity id="luz-ambiente" light="type: ambient; intensity: 0.8; color: #ffffff"></a-entity>
+    <a-entity id="luz-sol" light="type: directional; intensity: 1.2; color: #fff6e5" position="-3 4 2"></a-entity>
+
+    <!-- 4. O USUÁRIO (rig) -->
+    <a-entity id="rig" position="0 0 -3.5" rotation="0 180 0" movement-controls="fly: false; speed: 0.12" colisao>
+
+      <a-entity id="camera" camera look-controls position="0 1.6 0">
+        <a-entity cursor="fuse: true; fuseTimeout: 1500" raycaster="objects: .clicavel" position="0 0 -1"
+          geometry="primitive: ring; radiusInner: 0.012; radiusOuter: 0.018"
+          material="color: #ffffff; shader: flat"></a-entity>
+      </a-entity>
+
+      <a-entity laser-controls="hand: left" raycaster="objects: .clicavel; far: 6"></a-entity>
+      <a-entity laser-controls="hand: right" raycaster="objects: .clicavel; far: 6"></a-entity>
+    </a-entity>
+
+    <!-- Mouse no PC: clicar onde o ponteiro está -->
+    <a-entity cursor="rayOrigin: mouse" raycaster="objects: .clicavel"></a-entity>
+  </a-scene>
+</body>
+
+</html>
