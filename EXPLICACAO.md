@@ -82,7 +82,7 @@ modelos/sala.gltf          a sala de aula (modelo 3D, já tratado)
 ### 4.3 `montar-escola.js`, monta a escola
 
 - Para cada sala, cria uma **entidade-raiz** posicionada e girada no mundo. Tudo da sala vira filho dela, com posições locais. Por isso o mesmo código monta a sala de aula e o laboratório.
-- **Laboratório = clone da sala de aula.** O arquivo é carregado **uma vez só**; quando termina, a sala é clonada com `clone()`, e do clone tiramos os personagens e as carteiras. O clone **compartilha malhas, materiais e texturas**, então gasta menos memória. Na primeira tentativa, carregando o arquivo duas vezes, o laboratório ficou sem textura (tudo preto); clonar resolveu.
+- **Laboratório = clone da sala de aula.** O arquivo é carregado **uma vez só**; quando termina, a sala é clonada com `clone()`, e do clone tiramos os personagens e as carteiras. O clone **compartilha malhas, materiais e texturas**: o arquivo não é processado duas vezes e as texturas ocupam a memória da placa de vídeo uma vez só.
 - No laboratório, as **cadeiras do próprio modelo são reposicionadas** atrás de cada computador, e as que sobram somem.
 - **Bancadas e computadores** são feitos com caixas simples (primitivas).
 - **Corredor:** piso, paredes e teto feitos por código com **as texturas da própria sala** (piso de madeira, concreto, forro), repetidas na mesma escala da sala para combinar. Tem os vãos das duas portas, batentes, janelas nas pontas, lâmpadas, um banco, placas nas portas e um mural com as instruções.
@@ -139,17 +139,20 @@ modelos/sala.gltf          a sala de aula (modelo 3D, já tratado)
 | Recorte da parede | Conferido ponto a ponto: meio do vão aberto, resto da parede inteiro | ok |
 | Pontos de teletransporte | Os 6 caem em lugar livre | ok |
 | Percursos (simulação da colisão em passos de 5 cm) | Sala → porta → corredor → laboratório | Bloqueia na porta fechada; passa com a porta aberta |
-| Visual no navegador do PC | Testado manualmente, com ajustes a partir de prints | Em andamento |
+| Visual no navegador do PC | Testado manualmente no navegador | ok |
 | **Sessão imersiva no Meta Quest** | — | **Ainda não testado**: precisa de HTTPS (GitHub Pages) |
 
 ---
 
 ## 7. Como rodar
 
-```powershell
-cd "C:\Users\Bindo\OneDrive\Documentos\Workspace\projeto-escola"
-npx.cmd serve .
+Na pasta do projeto:
+
 ```
+npx serve .
+```
+
+(No PowerShell do Windows, se aparecer erro de "execução de scripts", use `npx.cmd serve .`.)
 
 Abrir o endereço mostrado (ex.: `http://localhost:3000`). Precisa de servidor: abrir o `index.html` com duplo clique não funciona, porque o navegador bloqueia carregar o glTF do disco.
 
@@ -158,27 +161,7 @@ Abrir o endereço mostrado (ex.: `http://localhost:3000`). Precisa de servidor: 
 
 ---
 
-## 8. Perguntas que podem aparecer (e respostas curtas)
-
-**Por que usar um modelo pronto em vez de modelar tudo?**
-Qualidade visual e tempo. O modelo traz texturas pintadas à mão e objetos separados; o esforço foi para a interação, a navegação e a montagem por dados.
-
-**O que foi feito por código e o que veio do modelo?**
-Do modelo: a sala (paredes, móveis, porta, cadeiras, personagens animados). Por código: corredor, bancadas, computadores, livros, textos (slides, placas, mural, balões), interações, colisão e navegação.
-
-**Como a mesma interação funciona no PC, no celular e no Quest?**
-Mouse, olhar fixo e laser geram o mesmo evento `click` em objetos `.clicavel`. Cada componente só escuta `click`.
-
-**Como o laboratório reaproveita a sala?**
-Com `clone()` do three.js: mesma geometria e mesmas texturas, outra posição (girada 180°), sem os personagens e com as carteiras trocadas por bancadas.
-
-**Como a colisão sabe que a porta está aberta?**
-A porta grava o próprio estado em `ESCOLA.portasAbertas`. A área de passagem da porta só conta como andável quando esse valor é verdadeiro. Aberta, a folha da porta vira um obstáculo.
-
-**Por que o `tock` e não o `tick`?**
-Para conferir o passo depois que o `movement-controls` já moveu o usuário, e desfazer antes de desenhar.
-
-**Limitações conhecidas:**
+## 8. Limitações conhecidas
 - As luzes são do prédio inteiro: o interruptor da sala também escurece o corredor e o laboratório.
 - Não há movimento vertical (o usuário não sobe em nada).
 - As bancadas do laboratório encostam na parede das janelas: circula-se pelo lado da porta.
